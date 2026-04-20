@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login - PocketWise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f5f7fa;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.box{
+  background:white;
+  padding:25px;
+  width:320px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+input{
+  width:90%;
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  background:#2e7d32;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Welcome to PocketWise 👋</h2>
+
+  <input id="name" placeholder="Name">
+  <input id="email" placeholder="Email">
+  <input id="phone" placeholder="Phone (10 digits)">
+
+  <button onclick="login()">Continue</button>
+</div>
+
+<script>
+
+function login(){
+
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let phone = document.getElementById("phone").value.trim();
+
+  // validation
+  let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let phonePattern = /^[0-9]{10}$/;
+
+  if(!name || !email || !phone){
+    alert("Fill all fields");
+    return;
+  }
+
+  if(!emailPattern.test(email)){
+    alert("Invalid email");
+    return;
+  }
+
+  if(!phonePattern.test(phone)){
+    alert("Invalid phone number");
+    return;
+  }
+
+  // store user
+  let user = { name, email, phone };
+  localStorage.setItem("user", JSON.stringify(user));
+
+  window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>

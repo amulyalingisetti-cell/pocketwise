@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Expense Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{font-family:Arial;margin:0;background:#f5f7fa;text-align:center;}
+nav{background:#2e7d32;padding:12px;}
+nav a{color:white;margin:15px;text-decoration:none;}
+section{padding:30px;}
+
+input,select{
+  padding:8px;
+  margin:5px;
+}
+
+button{
+  background:#4CAF50;
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+table{
+  margin:auto;
+  margin-top:20px;
+  border-collapse:collapse;
+  width:95%;
+}
+th,td{
+  border:1px solid #ccc;
+  padding:10px;
+}
+
+.total{font-size:20px;margin-top:15px;}
+.warning{color:red;font-weight:bold;}
+
+footer{background:#222;color:white;padding:15px;margin-top:30px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+</nav>
+
+<section>
+
+<h1>Smart Expense Tracker</h1>
+
+<!-- TOTAL MONEY -->
+<input type="number" id="budgetInput" placeholder="Enter Total Money ₹">
+<button onclick="setBudget()">Save Money</button>
+
+<br>
+
+<!-- SEARCH -->
+<input type="text" id="search" placeholder="Search expense..." onkeyup="searchExpense()">
+
+<br>
+
+<!-- INPUTS -->
+<input type="text" id="name" placeholder="Expense Name">
+<input type="date" id="date">
+<select id="category">
+  <option>Food</option>
+  <option>Travel</option>
+  <option>Shopping</option>
+  <option>Other</option>
+</select>
+<input type="number" id="amount" placeholder="Amount ₹">
+
+<br>
+
+<button onclick="addExpense()">Add</button>
+<button onclick="clearAll()">Clear All</button>
+<button onclick="downloadCSV()">Download Report</button>
+<button onclick="addDemo()">Add Demo Data</button>
+
+<!-- TABLE -->
+<table id="table">
+<tr>
+<th>Name</th>
+<th>Date</th>
+<th>Category</th>
+<th>Amount</th>
+<th>Action</th>
+</tr>
+</table>
+
+<!-- TOTAL -->
+<div class="total" id="total">Total Spent: ₹0</div>
+<div class="total" id="remaining">Please enter your total money</div>
+<div class="warning" id="warning"></div>
+
+<!-- CATEGORY SUMMARY -->
+<h3>Category Summary</h3>
+<p id="summary"></p>
+
+<!-- STATS -->
+<h3>Quick Stats</h3>
+<p id="stats"></p>
+
+</section>
+
+<footer>
+<p>© PocketWise</p>
+</footer>
+
+<script>
+let total = 0;
+let totalMoney = 0;
+let data = JSON.parse(localStorage.getItem("expenses")) || [];
+
+function setBudget(){
+  let val = document.getElementById("budgetInput").value;
+  if(val!=""){
+    totalMoney = Number(val);
+    render();
+  }
+}
+
+function addExpense(){
+  let name = document.getElementById("name").value;
+  let date = document.getElementById("date").value;
+  let category = document.getElementById("category").value;
+  let amount = document.getElementById("amount").value;
+
+  if(name=="" || amount=="" || date==""){
+    alert("Fill all fields!");
+    return;
+  }
+
+  let expense = {name,date,category,amount:Number(amount)};
+  data.push(expense);
+
+  localStorage.setItem("expenses", JSON.stringify(data));
+  render();
+}
+
+function render(){
+  let table = document.getElementById("table");
+
+  table.innerHTML = `<tr>
+  <th>Name</th><th>Date</th><th>Category</th><th>Amount</th><th>Action</th></tr>`;
+
+  total = 0;
+  let summary = {Food:0,Travel:0,Shopping:0,Other:0};
+
+  if(data.length === 0){
+    table.innerHTML += `<tr><td colspan="5">No expenses added</td></tr>`;
+    document.getElementById("summary").innerHTML = "Add expenses to see summary";
+    document.getElementById("stats").innerHTML = "No data yet";
+  }
+
+  data.forEach((e,index)=>{
+    total += e.amount;
+    summary[e.category] += e.amount;
+
+    let row = table.insertRow();
+    row.innerHTML = `
+      <td>${e.name}</td>
+      <td>${e.date}</td>
+      <td>${e.category}</td>
+      <td>₹${e.amount}</td>
+      <td><button onclick="deleteExpense(${index})">Delete</button></td>
+    `;
+  });
+
+  document.getElementById("total").innerHTML = "Total Spent: ₹"+total;
+
+  if(totalMoney === 0){
+    document.getElementById("remaining").innerHTML =
+    "Please enter your total money";
+  } else {
+    document.getElementById("remaining").innerHTML =
+    "Remaining Money: ₹"+(totalMoney-total);
+  }
+
+  document.getElementById("summary").innerHTML =
+    `Food: ₹${summary.Food} | Travel: ₹${summary.Travel} | Shopping: ₹${summary.Shopping} | Other: ₹${summary.Other}`;
+
+  if(totalMoney !== 0 && total > totalMoney){
+    document.getElementById("warning").innerHTML =
+    "⚠ You spent more than your money!";
+  } else {
+    document.getElementById("warning").innerHTML = "";
+  }
+
+  updateStats();
+}
+
+function deleteExpense(index){
+  data.splice(index,1);
+  localStorage.setItem("expenses", JSON.stringify(data));
+  render();
+}
+
+function clearAll(){
+  data = [];
+  localStorage.removeItem("expenses");
+  render();
+}
+
+function searchExpense(){
+  let text = document.getElementById("search").value.toLowerCase();
+  let rows = document.querySelectorAll("#table tr");
+
+  rows.forEach((row,i)=>{
+    if(i===0) return;
+    row.style.display = row.innerText.toLowerCase().includes(text) ? "" : "none";
+  });
+}
+
+function downloadCSV(){
+  let csv = "Name,Date,Category,Amount\n";
+
+  data.forEach(e=>{
+    csv += `${e.name},${e.date},${e.category},${e.amount}\n`;
+  });
+
+  let blob = new Blob([csv], {type:"text/csv"});
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "expenses.csv";
+  link.click();
+}
+
+function updateStats(){
+  if(data.length===0){
+    document.getElementById("stats").innerHTML = "No data yet";
+    return;
+  }
+
+  let max = data.reduce((a,b)=> a.amount > b.amount ? a : b);
+
+  document.getElementById("stats").innerHTML =
+  "Highest Expense: ₹"+max.amount+" ("+max.name+")";
+}
+
+function addDemo(){
+  data = [
+    {name:"Lunch",date:"2026-04-19",category:"Food",amount:200},
+    {name:"Bus",date:"2026-04-19",category:"Travel",amount:100},
+    {name:"Clothes",date:"2026-04-19",category:"Shopping",amount:500}
+  ];
+  localStorage.setItem("expenses", JSON.stringify(data));
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>PocketWise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{font-family:Arial;margin:0;background:#f5f7fa;text-align:center;}
+nav{background:#2e7d32;padding:12px;display:flex;justify-content:space-between;align-items:center;}
+nav a{color:white;margin:15px;text-decoration:none;font-weight:bold;}
+nav span{color:white;font-weight:bold;}
+header{background:linear-gradient(135deg,#4CAF50,#2e7d32);color:white;padding:60px;}
+.container{display:flex;flex-wrap:wrap;justify-content:center;}
+.card{
+  background:white;margin:15px;padding:20px;width:250px;
+  border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  transition:0.3s;
+}
+.card:hover{transform:scale(1.05);background:#e8f5e9;}
+button{background:#4CAF50;color:white;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;}
+footer{background:#222;color:white;padding:15px;margin-top:30px;}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <div>
+    <a href="index.html">Home</a>
+  </div>
+
+  <div>
+    <span id="userName"></span>
+    <button onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<header>
+<h1>PocketWise</h1>
+<p>Your AI Money Buddy</p>
+</header>
+
+<section>
+<h2>Why PocketWise?</h2>
+<p>AI-powered tool to track, save, and manage money easily.</p>
+</section>
+
+<h2>Features</h2>
+
+<div class="container">
+
+<div class="card">
+<h3>Daily Expense Tracking</h3>
+<p>Track spending easily</p>
+<a href="tracking.html"><button>Explore</button></a>
+</div>
+
+<div class="card">
+<h3>AI Smart Reminders</h3>
+<p>Control overspending</p>
+<a href="ai.html"><button>Explore</button></a>
+</div>
+
+<div class="card">
+<h3>Savings Challenges</h3>
+<p>Build habits</p>
+<a href="saving.html"><button>Explore</button></a>
+</div>
+
+<div class="card">
+<h3>Spending Insights</h3>
+<p>Analyze money</p>
+<a href="insight.html"><button>Explore</button></a>
+</div>
+
+</div>
+
+<section>
+<h2>Our Impact</h2>
+<p>👥 500+ Students</p>
+<p>💰 ₹1L+ Saved</p>
+</section>
+
+<footer>
+<p>© 2026 PocketWise | pocketwise@gmail.com</p>
+</footer>
+
+<script>
+
+// LOGIN CHECK
+let user = localStorage.getItem("user");
+
+if(!user){
+  window.location.href = "login.html";
+}
+
+user = JSON.parse(user);
+
+// SHOW ONLY NAME
+document.getElementById("userName").innerText = "Hi, " + user.name;
+
+// LOGOUT
+function logout(){
+  localStorage.removeItem("user");
+  window.location.href = "login.html";
+}
+
+</script>
+
+</body>
+</html>

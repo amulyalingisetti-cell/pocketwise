@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Savings Tracker Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  font-family:Arial;
+  margin:0;
+  background: linear-gradient(135deg, #f5f7fa, #e8edf3);
+}
+
+/* NAV */
+nav{
+  background:#2e7d32;
+  padding:12px;
+  text-align:center;
+}
+nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+}
+
+/* CARDS */
+.container{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:10px;
+}
+
+.card{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  width:150px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.amount{
+  font-size:18px;
+  font-weight:bold;
+  color:#2e7d32;
+}
+
+/* INPUT */
+.input-box{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:10px;
+  flex-wrap:wrap;
+}
+
+input{
+  padding:10px;
+  width:140px;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+
+button{
+  padding:10px 12px;
+  background:#2e7d32;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* PROGRESS */
+.bar{
+  width:85%;
+  height:12px;
+  background:#ddd;
+  margin:10px auto;
+  border-radius:10px;
+}
+.progress{
+  height:12px;
+  width:0%;
+  background:#2e7d32;
+  border-radius:10px;
+  transition:0.3s;
+}
+
+/* LOG */
+.log{
+  max-width:360px;
+  margin:20px auto;
+  background:white;
+  padding:10px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.entry{
+  font-size:14px;
+  padding:8px;
+  border-bottom:1px solid #eee;
+}
+
+/* ACTION */
+.actions{
+  text-align:center;
+  margin:10px;
+}
+
+.reset{
+  background:red;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="index.html">🏠 Home</a>
+</nav>
+
+<div class="header">
+  <h1>💰 Savings Tracker Pro</h1>
+</div>
+
+<!-- INPUT -->
+<div class="input-box">
+  <input id="total" type="number" placeholder="Total Money ₹">
+  <input id="save" type="number" placeholder="Save ₹">
+  <button onclick="addSave()">➕ Add</button>
+</div>
+
+<!-- ACTIONS -->
+<div class="actions">
+  <button class="reset" onclick="resetAll()">Reset</button>
+</div>
+
+<!-- CARDS -->
+<div class="container">
+  <div class="card">
+    <p>Total</p>
+    <div class="amount" id="tMoney">₹0</div>
+  </div>
+
+  <div class="card">
+    <p>Saved</p>
+    <div class="amount" id="sMoney">₹0</div>
+  </div>
+
+  <div class="card">
+    <p>Remaining</p>
+    <div class="amount" id="rMoney">₹0</div>
+  </div>
+
+  <div class="card">
+    <p>Savings %</p>
+    <div class="amount" id="per">0%</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="bar">
+  <div class="progress" id="bar"></div>
+</div>
+
+<!-- LOG -->
+<div class="log">
+  <h3 style="text-align:center;">📊 Savings History</h3>
+  <div id="log"></div>
+</div>
+
+<script>
+
+let total = localStorage.getItem("total") || 0;
+let saved = localStorage.getItem("saved") || 0;
+let history = JSON.parse(localStorage.getItem("history")) || [];
+
+render();
+
+// ADD SAVINGS
+function addSave(){
+  let t = document.getElementById("total").value;
+  let s = document.getElementById("save").value;
+
+  if(t) total = parseFloat(t);
+  if(!s) return;
+
+  saved = parseFloat(saved) + parseFloat(s);
+
+  let entry = {
+    amount: s,
+    date: new Date().toLocaleDateString()
+  };
+
+  history.unshift(entry);
+
+  saveData();
+  render();
+
+  document.getElementById("save").value = "";
+}
+
+// RESET
+function resetAll(){
+  total = 0;
+  saved = 0;
+  history = [];
+  saveData();
+  render();
+}
+
+// SAVE TO STORAGE
+function saveData(){
+  localStorage.setItem("total", total);
+  localStorage.setItem("saved", saved);
+  localStorage.setItem("history", JSON.stringify(history));
+}
+
+// RENDER UI
+function render(){
+
+  let remain = total - saved;
+  let percent = total > 0 ? (saved/total)*100 : 0;
+
+  document.getElementById("tMoney").innerText = "₹" + total;
+  document.getElementById("sMoney").innerText = "₹" + saved;
+  document.getElementById("rMoney").innerText = "₹" + remain;
+  document.getElementById("per").innerText = percent.toFixed(1) + "%";
+
+  document.getElementById("bar").style.width = percent + "%";
+
+  // history
+  let log = document.getElementById("log");
+  log.innerHTML = "";
+
+  history.forEach(h=>{
+    let div = document.createElement("div");
+    div.className = "entry";
+    div.innerHTML = `💰 Saved ₹${h.amount} <br> 📅 ${h.date}`;
+    log.appendChild(div);
+  });
+}
+
+</script>
+
+</body>
+</html>

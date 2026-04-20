@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Money Buddy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: linear-gradient(135deg, #f5f7fa, #e8edf3);
+}
+
+/* FULL PAGE WRAPPER */
+.app{
+  width:100%;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+/* NAV */
+nav{
+  background:#2e7d32;
+  padding:12px;
+  text-align:left;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+/* HEADER */
+.header{
+  background:white;
+  padding:12px;
+  text-align:center;
+  font-weight:bold;
+  box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* CHAT AREA */
+.chatbox{
+  flex:1;
+  padding:15px;
+  overflow-y:auto;
+  background:#f9fafb;
+}
+
+/* MESSAGES */
+.user{
+  text-align:right;
+  margin:8px 0;
+}
+
+.bot{
+  text-align:left;
+  margin:8px 0;
+}
+
+.bubble{
+  display:inline-block;
+  padding:10px 14px;
+  border-radius:15px;
+  max-width:70%;
+  font-size:14px;
+  word-wrap:break-word;
+}
+
+.user .bubble{
+  background:#4f46e5;
+  color:white;
+  border-bottom-right-radius:0;
+}
+
+.bot .bubble{
+  background:white;
+  color:#111;
+  border-bottom-left-radius:0;
+  box-shadow:0 2px 5px rgba(0,0,0,0.08);
+}
+
+/* INPUT BAR */
+.input-box{
+  display:flex;
+  padding:10px;
+  background:white;
+  border-top:1px solid #ddd;
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  outline:none;
+}
+
+button{
+  margin-left:8px;
+  padding:10px 15px;
+  background:#2e7d32;
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<nav>
+  <a href="index.html">🏠 Home</a>
+</nav>
+
+<div class="header">
+  🤖 AI Money Buddy
+</div>
+
+<div class="chatbox" id="chat"></div>
+
+<div class="input-box">
+  <input id="msg" placeholder="Ask about money...">
+  <button onclick="send()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+let lastReply = "";
+
+// ADD MESSAGE
+function add(text,type){
+  let chat=document.getElementById("chat");
+
+  let wrap=document.createElement("div");
+  wrap.className=type;
+
+  let bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.innerHTML=text;
+
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// SEND
+function send(){
+  let input=document.getElementById("msg");
+  let text=input.value.trim();
+  if(!text) return;
+
+  add(text,"user");
+  input.value="";
+
+  add("Typing...","bot");
+
+  setTimeout(()=>{
+    document.getElementById("chat").lastChild.remove();
+
+    let reply = getReply(text);
+
+    if(reply === lastReply){
+      reply = "👍 Anything else you want to know about money?";
+    }
+
+    lastReply = reply;
+    add(reply,"bot");
+
+  },300);
+}
+
+// AI LOGIC
+function getReply(msg){
+  msg = msg.toLowerCase().trim();
+
+  if(["ok","okk","okay","k"].includes(msg)){
+    return "👍 Got it! Want more saving or budgeting tips?";
+  }
+
+  if(msg.includes("thank")){
+    return "😊 You're welcome! Keep saving smartly!";
+  }
+
+  if(msg.includes("hi") || msg.includes("hello")){
+    return "👋 Hi! I’m your Money Buddy. Ask me anything about saving or budgeting.";
+  }
+
+  if(msg.includes("save")){
+    return "💡 Save at least 20% of your income every month.";
+  }
+
+  if(msg.includes("reduce") || msg.includes("expenses")){
+    return "📉 Cut unnecessary spending like food outside, shopping, and subscriptions.";
+  }
+
+  if(msg.includes("budget")){
+    return "📊 Use 50-30-20 rule: Needs 50%, Wants 30%, Savings 20%.";
+  }
+
+  if(msg.includes("tips") || msg.includes("tip")){
+    return "📌 Track expenses, avoid impulse buying, and save regularly.";
+  }
+
+  if(msg.includes("food")){
+    return "🍲 Cooking at home saves more money than eating outside.";
+  }
+
+  if(msg.includes("travel")){
+    return "🚌 Use public transport or shared rides.";
+  }
+
+  if(msg.includes("shopping")){
+    return "🛍️ Wait 24 hours before buying anything.";
+  }
+
+  if(msg.includes("student")){
+    return "🎓 Save small amounts regularly as a student.";
+  }
+
+  return "🤖 I can help with saving money, budgeting, and expense control.";
+}
+
+</script>
+
+</body>
+</html>

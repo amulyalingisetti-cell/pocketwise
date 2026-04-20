@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Spending Insights</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background: linear-gradient(135deg, #f5f7fa, #e8edf3);
+}
+
+/* FULL PAGE WRAPPER */
+.app{
+  width:100%;
+  min-height:100vh;
+}
+
+/* NAV */
+nav{
+  background:#2e7d32;
+  padding:12px;
+  text-align:left;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+}
+
+.header h1{
+  margin:5px;
+}
+
+/* INPUT */
+.input-box{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px;
+}
+
+input, select{
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:8px;
+}
+
+button{
+  padding:10px 12px;
+  background:#2e7d32;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+  gap:10px;
+  padding:15px;
+  max-width:1000px;
+  margin:auto;
+}
+
+.card{
+  background:white;
+  padding:12px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);
+  text-align:center;
+}
+
+.amount{
+  font-size:18px;
+  font-weight:bold;
+  color:#2e7d32;
+}
+
+/* INSIGHTS PANEL */
+.panel{
+  background:white;
+  margin:15px auto;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);
+  max-width:1000px;
+}
+
+/* CATEGORY */
+.row{
+  margin:12px 0;
+  font-weight:bold;
+}
+
+.bar{
+  height:10px;
+  background:#ddd;
+  border-radius:10px;
+  margin-top:5px;
+}
+
+.fill{
+  height:10px;
+  width:0%;
+  background:#2e7d32;
+  border-radius:10px;
+  transition:0.3s;
+}
+
+/* HISTORY */
+.entry{
+  font-size:14px;
+  padding:6px;
+  border-bottom:1px solid #eee;
+}
+
+/* MOBILE FIX */
+@media(max-width:600px){
+  .input-box{
+    flex-direction:column;
+    align-items:center;
+  }
+
+  input, select{
+    width:90%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<nav>
+  <a href="index.html">🏠 Home</a>
+</nav>
+
+<div class="header">
+  <h1>📊 Spending Insights</h1>
+  <p>Track where your money goes</p>
+</div>
+
+<!-- INPUT -->
+<div class="input-box">
+  <input id="amount" type="number" placeholder="Expense ₹">
+  <select id="cat">
+    <option>Food</option>
+    <option>Travel</option>
+    <option>Shopping</option>
+    <option>Bills</option>
+  </select>
+
+  <button onclick="addExpense()">Add</button>
+
+  <!-- RESET BUTTON -->
+  <button onclick="resetData()" style="background:#d32f2f;">
+    Reset
+  </button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="grid">
+  <div class="card">
+    <p>Total Spend</p>
+    <div class="amount" id="total">₹0</div>
+  </div>
+
+  <div class="card">
+    <p>Top Category</p>
+    <div class="amount" id="top">-</div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="panel">
+
+  <div class="row">
+    🍔 Food
+    <div class="bar"><div class="fill" id="foodBar"></div></div>
+  </div>
+
+  <div class="row">
+    🚌 Travel
+    <div class="bar"><div class="fill" id="travelBar"></div></div>
+  </div>
+
+  <div class="row">
+    🛍️ Shopping
+    <div class="bar"><div class="fill" id="shopBar"></div></div>
+  </div>
+
+  <div class="row">
+    📦 Bills
+    <div class="bar"><div class="fill" id="billBar"></div></div>
+  </div>
+
+</div>
+
+<!-- HISTORY -->
+<div class="panel">
+  <h3>📜 History</h3>
+  <div id="log"></div>
+</div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("ins")) || {
+  Food:0,
+  Travel:0,
+  Shopping:0,
+  Bills:0
+};
+
+let history = JSON.parse(localStorage.getItem("hist")) || [];
+
+render();
+
+function addExpense(){
+
+  let amt = parseFloat(document.getElementById("amount").value);
+  let cat = document.getElementById("cat").value;
+
+  if(!amt) return;
+
+  data[cat] += amt;
+
+  history.unshift({
+    amount:amt,
+    cat:cat,
+    date:new Date().toLocaleDateString()
+  });
+
+  localStorage.setItem("ins", JSON.stringify(data));
+  localStorage.setItem("hist", JSON.stringify(history));
+
+  render();
+
+  document.getElementById("amount").value="";
+}
+
+function render(){
+
+  let total = 0;
+  let top = "";
+  let max = 0;
+
+  for(let c in data){
+    total += data[c];
+    if(data[c] > max){
+      max = data[c];
+      top = c;
+    }
+  }
+
+  document.getElementById("total").innerText = "₹" + total;
+  document.getElementById("top").innerText = top || "-";
+
+  setBar("foodBar", data.Food, total);
+  setBar("travelBar", data.Travel, total);
+  setBar("shopBar", data.Shopping, total);
+  setBar("billBar", data.Bills, total);
+
+  let log = document.getElementById("log");
+  log.innerHTML = "";
+
+  history.forEach(h=>{
+    let div = document.createElement("div");
+    div.className="entry";
+    div.innerHTML = `₹${h.amount} - ${h.cat} (${h.date})`;
+    log.appendChild(div);
+  });
+}
+
+function setBar(id,val,total){
+  let p = total ? (val/total)*100 : 0;
+  document.getElementById(id).style.width = p + "%";
+}
+
+/* RESET FUNCTION */
+function resetData(){
+
+  let confirmReset = confirm("Are you sure you want to reset all data?");
+
+  if(!confirmReset) return;
+
+  localStorage.removeItem("ins");
+  localStorage.removeItem("hist");
+
+  data = {
+    Food:0,
+    Travel:0,
+    Shopping:0,
+    Bills:0
+  };
+
+  history = [];
+
+  render();
+
+  alert("Data reset successfully!");
+}
+
+</script>
+
+</body>
+</html>
